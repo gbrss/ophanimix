@@ -53,6 +53,9 @@
 | **Seguridad** | Tolerancia a falla de motor · triple IMU · paracaídas balístico · aterrizaje asistido por lidar |
 | **Control de vuelo** | ArduPilot (GPLv3) |
 
+> [!NOTE]
+> El render, el plano y la vista de cabina son **imágenes conceptuales generadas con IA** para definir la dirección de diseño. La nave todavía no existe físicamente; el proyecto está en la [Fase 0 · simulación](docs/hoja-de-ruta.md). La única captura real de este README es la de la cabina conectada al SITL.
+
 <br/>
 
 ## ✦ Cabina en vivo
