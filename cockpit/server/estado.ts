@@ -30,6 +30,8 @@ export interface Telemetria {
   armado: boolean
   modo: string
   enTierra: boolean
+  /** Fase de vuelo según el autopiloto (EXTENDED_SYS_STATE); null si no lo informa */
+  fase: 'en-tierra' | 'despegando' | 'en-vuelo' | 'aterrizando' | null
 
   actitud: {
     /** grados, positivo = ala derecha abajo */
@@ -82,8 +84,27 @@ export interface Telemetria {
     max: number | null
   }
 
+  /** Telemetría por motor (ESC), índice 0 = motor 1 */
+  motores: Motor[]
+  /** Números de motor (1–8) que parecen haber fallado */
+  motoresEnFalla: number[]
+
   mensajes: MensajeSistema[]
 }
+
+export interface Motor {
+  /** % de salida comandada por la controladora (PWM 1000–2000 → 0–100) */
+  salida: number | null
+  rpm: number | null
+  /** °C */
+  temperatura: number | null
+  /** amperes */
+  corriente: number | null
+  /** ms de la última lectura */
+  t: number | null
+}
+
+export const NUM_MOTORES = 8
 
 export function estadoInicial(enlace: string): Telemetria {
   return {
@@ -93,6 +114,7 @@ export function estadoInicial(enlace: string): Telemetria {
     armado: false,
     modo: '—',
     enTierra: true,
+    fase: null,
     actitud: { alabeo: 0, cabeceo: 0, guinada: 0 },
     vuelo: {
       altitud: 0,
@@ -106,6 +128,14 @@ export function estadoInicial(enlace: string): Telemetria {
     bateria: { voltaje: null, corriente: null, restante: null },
     gps: { fix: 0, satelites: 0 },
     lidar: { distancia: null, min: null, max: null },
+    motores: Array.from({ length: NUM_MOTORES }, () => ({
+      salida: null,
+      rpm: null,
+      temperatura: null,
+      corriente: null,
+      t: null,
+    })),
+    motoresEnFalla: [],
     mensajes: [],
   }
 }

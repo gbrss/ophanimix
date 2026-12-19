@@ -1,5 +1,5 @@
 import './styles.css'
-import type { Telemetria, MensajeSistema } from '../server/estado'
+import type { Telemetria, MensajeSistema, Motor } from '../server/estado'
 import { Horizonte } from './ui/horizonte'
 import { Mapa } from './ui/mapa'
 
@@ -25,6 +25,47 @@ function nivelBateria(pct: number | null) {
   if (pct <= 20) return 'peligro'
   if (pct <= 35) return 'aviso'
   return 'ok'
+}
+
+// ─────────────────────────────── Motores ───────────────────────────────────
+
+const RPM_ESCALA_INICIAL = 8000
+let rpmEscala = RPM_ESCALA_INICIAL
+
+const celdasMotor = Array.from({ length: 8 }, (_, i) => {
+  const el = document.createElement('div')
+  el.className = 'motor'
+  el.dataset.estado = 'sin-datos'
+  el.innerHTML = `<span class="id">M${i + 1}</span>
+    <span class="rpm">—</span>
+    <span class="extra">—</span>
+    <span class="barra-rpm"><i></i></span>`
+  $('motores').append(el)
+  return {
+    el,
+    rpm: el.querySelector('.rpm') as HTMLElement,
+    extra: el.querySelector('.extra') as HTMLElement,
+    barra: el.querySelector('.barra-rpm i') as HTMLElement,
+  }
+})
+
+function renderMotores(motores: Motor[], enFalla: number[]) {
+  const maxActual = Math.max(0, ...motores.map((m) => m.rpm ?? 0))
+  rpmEscala = Math.max(RPM_ESCALA_INICIAL, maxActual * 1.15, rpmEscala * 0.999)
+  motores.forEach((m, i) => {
+    const c = celdasMotor[i]
+    if (!c) return
+    const falla = enFalla.includes(i + 1)
+    c.el.dataset.estado = m.rpm === null ? 'sin-datos' : falla ? 'falla' : 'ok'
+    c.rpm.innerHTML = m.rpm === null ? '—' : `${Math.round(m.rpm)}<small>rpm</small>`
+    c.extra.textContent =
+      m.rpm === null ? 'sin telemetría' : `${fmt(m.temperatura, 0, '°C')} · ${fmt(m.corriente, 1, ' A')}`
+    c.barra.style.setProperty('--nivel', `${Math.min(100, ((m.rpm ?? 0) / rpmEscala) * 100)}%`)
+  })
+
+  const alerta = $('alerta-falla')
+  alerta.hidden = enFalla.length === 0
+  alerta.textContent = `FALLA ${enFalla.map((n) => `M${n}`).join(' · ')}`
 }
 
 const FIX_GPS = ['SIN GPS', 'SIN FIX', '2D', '3D', 'DGPS', 'RTK FLOT', 'RTK FIJO', 'ESTÁTICO', 'PPP']
@@ -79,10 +120,16 @@ function render(t: Telemetria) {
     distancia === null ? 'N/D' : fueraDeRango ? `> ${max} m` : fmt(distancia, 2, ' m'),
     distancia === null ? 'aviso' : fueraDeRango ? '' : 'ok',
   )
-  tira('t-tierra', t.enTierra ? 'EN TIERRA' : 'EN VUELO', t.enTierra ? '' : 'ok')
+  const fase = t.fase ?? (t.enTierra ? 'en-tierra' : 'en-vuelo')
+  tira(
+    't-tierra',
+    fase.replace('-', ' ').toUpperCase(),
+    fase === 'en-tierra' ? '' : fase === 'en-vuelo' ? 'ok' : 'aviso',
+  )
   tira('t-armado', t.armado ? 'ARMADO' : 'DESARMADO', t.armado ? 'peligro' : 'ok')
   tira('t-acel', `${t.vuelo.acelerador}%`)
 
+  renderMotores(t.motores, t.motoresEnFalla)
   renderMensajes(t.mensajes)
 }
 

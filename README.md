@@ -54,18 +54,34 @@
 | **Control de vuelo** | ArduPilot (GPLv3) |
 
 > [!NOTE]
-> El render, el plano y la vista de cabina son **imágenes conceptuales generadas con IA** para definir la dirección de diseño. La nave todavía no existe físicamente; el proyecto está en la [Fase 0 · simulación](docs/hoja-de-ruta.md). La única captura real de este README es la de la cabina conectada al SITL.
+> El render, el plano y la vista de cabina son **imágenes conceptuales generadas con IA** para definir la dirección de diseño. La nave todavía no existe físicamente; el proyecto está en la [Fase 0 · simulación](docs/hoja-de-ruta.md). Las únicas capturas reales de este README son las de la cabina conectada al SITL.
 
 <br/>
 
 ## ✦ Cabina en vivo
 
-La cabina ya funciona contra el simulador oficial de ArduPilot: horizonte artificial, cinta de rumbo, mapa, batería, GPS, lidar, estado de motores y mensajes del autopiloto en tiempo real.
+La cabina ya funciona contra el simulador oficial de ArduPilot: horizonte artificial, cinta de rumbo, mapa, batería, GPS, lidar, **RPM, temperatura y corriente de los 8 motores**, estado de vuelo y mensajes del autopiloto en tiempo real.
 
 <div align="center">
-<img src="docs/assets/cabina-v0.1-sitl.webp" alt="Cabina v0.1 conectada al SITL" width="100%" />
-<sub>Captura real de la cabina v0.1 conectada al SITL, regresando a casa (RTL) tras activar la geocerca. Las teselas del mapa se cargan desde OpenFreeMap cuando hay internet.</sub>
+<img src="docs/assets/cabina-v0.2-falla-motor.webp" alt="Cabina detectando la falla del motor 3" width="100%" />
+<sub>Captura real: el motor 3 deja de empujar a 20 m de altura. La cabina lo detecta y lo marca en rojo, mientras ArduPilot mantiene la nave nivelada con los 7 motores restantes. Las teselas del mapa se cargan desde OpenFreeMap cuando hay internet.</sub>
 </div>
+
+### Falla de motor: cómo se detecta
+
+Cada motor se evalúa por su **eficiencia**: RPM medidas (telemetría del ESC) divididas por el % de salida que le comanda la controladora. Si un motor recibe comando pero gira muy por debajo de la mediana de los demás durante más de 1,5 s, se marca en falla. Así las correcciones de actitud, que bajan un brazo completo por un momento, no generan falsas alarmas.
+
+### Failsafes probados automáticamente
+
+`sim/pruebas-failsafes.py` vuela la nave simulada y provoca cada emergencia a propósito. Último resultado: **5/5** ([informe](docs/pruebas/failsafes.md)).
+
+| Situación | Reacción esperada | Resultado |
+|---|---|:-:|
+| Falla total de un motor | Sigue estable (inclinación máx. 5,5°, sin perder altura) | ✅ |
+| Salida de la geocerca | RTL | ✅ |
+| Pérdida de la radio | RTL | ✅ |
+| Batería baja | RTL | ✅ |
+| Batería crítica | LAND hasta desarmar | ✅ |
 
 <br/>
 
@@ -118,7 +134,14 @@ arm throttle
 takeoff 20
 ```
 
-La cabina reacciona en tiempo real. Prueba también salirte de la geocerca (80 m) para ver el failsafe en acción.
+La cabina reacciona en tiempo real. También hay scripts listos (requieren `pip install pymavlink`):
+
+```bash
+python3 sim/vuelo-demo.py --falla 3       # despega, apaga el motor 3 en el aire y aterriza
+python3 sim/falla-motor.py 5              # inyecta una falla en cualquier momento
+python3 sim/falla-motor.py restaurar
+python3 sim/pruebas-failsafes.py          # batería completa de failsafes + informe
+```
 
 <br/>
 
@@ -132,7 +155,7 @@ ophanimix/
 ├── firmware/
 │   ├── params/              Parámetros ArduCopter (X8, failsafes, geocerca)
 │   └── scripts/             Scripts Lua a bordo
-├── sim/                     SITL en Docker y en local
+├── sim/                     SITL en Docker y en local + scripts de vuelo y pruebas
 ├── cad/                     Modelos FreeCAD
 └── docs/                    Arquitectura, hoja de ruta, componentes y seguridad
 ```
@@ -143,7 +166,7 @@ ophanimix/
 
 | Fase | | Estado |
 |:-:|---|:-:|
-| **0** | Simulación: SITL X8, puente MAVLink y cabina | 🟡 En curso |
+| **0** | Simulación: SITL X8, cabina, telemetría por motor, failsafes probados | 🟡 Casi lista |
 | **1** | Dron a escala 1:3 · vuelos amarrados · AutoTune | ⚪ |
 | **2** | Escala 1:2 con lastre · BMS · paracaídas a escala | ⚪ |
 | **3** | Tamaño real sin tripulación · cientos de horas | ⚪ |

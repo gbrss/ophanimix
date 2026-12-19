@@ -8,9 +8,11 @@ Cada fase tiene un **criterio de salida**: no se avanza a la siguiente hasta cum
 - [x] SITL de ArduCopter configurado como X8 coaxial
 - [x] Puente MAVLink → WebSocket
 - [x] Cabina v0.1: horizonte, mapa, batería, GPS, lidar, estado y mensajes
-- [ ] `EXTENDED_SYS_STATE` para un "en tierra / en vuelo" real
-- [ ] Telemetría por motor (`ESC_TELEMETRY_*`): RPM, temperatura y corriente de cada uno
-- [ ] Simulación de falla de motor y verificación de que la nave sigue estable
+- [x] `EXTENDED_SYS_STATE` para un "en tierra / en vuelo" real
+- [x] Telemetría por motor (`ESC_TELEMETRY_*`): RPM, temperatura y corriente de cada uno
+- [x] Detección de falla de motor en la cabina (RPM vs. salida comandada)
+- [x] Simulación de falla de motor y verificación de que la nave sigue estable
+- [x] Pruebas automáticas de failsafes: motor, geocerca, radio, batería baja y crítica ([informe](pruebas/failsafes.md))
 - [ ] Mapas offline con PMTiles
 
 **Criterio de salida:** vuelos simulados completos (despegue, crucero, RTL y aterrizaje) con failsafes de batería, radio y geocerca disparados a propósito y resueltos correctamente.

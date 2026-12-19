@@ -18,3 +18,8 @@ SR0_EXTRA1       10     # ATTITUDE
 SR0_EXTRA2       10     # VFR_HUD
 SR0_EXTRA3       2      # DISTANCE_SENSOR, BATTERY_STATUS
 SR0_POSITION     5      # GLOBAL_POSITION_INT
+
+# ── RPM simuladas por motor (ESC_TELEMETRY) ──
+# RPM = comando del motor × SIM_VIB_MOT_MAX × 60 → hasta ~12 000 RPM
+SIM_VIB_MOT_MAX  200
+SIM_VIB_MOT_MULT 0      # Sin ruido de vibración en la IMU

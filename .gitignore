@@ -13,3 +13,4 @@ mav.parm
 mav.tlog*
 logs/
 terrain/
+__pycache__/

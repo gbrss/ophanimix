@@ -31,5 +31,5 @@ COPY sim/entrypoint.sh /usr/local/bin/ophanimix-sitl
 RUN chmod +x /usr/local/bin/ophanimix-sitl
 
 WORKDIR /sitl
-EXPOSE 5760
+EXPOSE 5760 5762 5763
 ENTRYPOINT ["ophanimix-sitl"]

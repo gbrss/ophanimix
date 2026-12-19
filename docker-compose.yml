@@ -12,7 +12,9 @@ services:
     volumes:
       - ./firmware:/ophanimix/firmware:ro
     ports:
-      - "5760:5760"
+      - "5760:5760"   # cabina
+      - "5762:5762"   # MAVProxy / QGroundControl / vuelo-demo.py
+      - "5763:5763"   # falla-motor.py
 
   cabina:
     image: node:22-slim

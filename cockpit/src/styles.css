@@ -28,7 +28,7 @@ body {
 .cabina {
   height: 100vh;
   display: grid;
-  grid-template-rows: auto 1fr auto auto;
+  grid-template-rows: auto 1fr auto auto auto;
   gap: 10px;
   padding: 12px;
   position: relative;
@@ -118,6 +118,53 @@ body {
 .rumbo small { font-size: 11px; color: var(--tenue); letter-spacing: .12em; }
 .nave { will-change: transform; }
 
+/* ── Motores ── */
+.motores {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 8px;
+}
+.motor {
+  position: relative;
+  background: var(--panel);
+  border: 1px solid var(--borde);
+  border-radius: 12px;
+  padding: 8px 10px 10px;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto auto;
+  column-gap: 8px;
+  overflow: hidden;
+}
+.motor .id { grid-row: 1 / span 2; font-size: 13px; font-weight: 800; color: var(--azul); align-self: center; }
+.motor .rpm { font-size: 17px; font-weight: 700; text-align: right; }
+.motor .rpm small { font-size: 10px; color: var(--tenue); font-weight: 600; margin-left: 3px; }
+.motor .extra { font-size: 11px; color: var(--tenue); text-align: right; }
+.motor .barra-rpm {
+  grid-column: 1 / -1; margin-top: 6px; height: 5px; border-radius: 3px;
+  background: #1a2233; overflow: hidden;
+}
+.motor .barra-rpm i {
+  display: block; height: 100%; width: var(--nivel, 0%);
+  background: linear-gradient(90deg, #2f8cff, var(--azul));
+  transition: width .15s linear;
+}
+.motor[data-estado='sin-datos'] { opacity: .45; }
+.motor[data-estado='falla'] { border-color: var(--peligro); background: #2a0d12; animation: parpadeo 0.8s steps(2) infinite; }
+.motor[data-estado='falla'] .id, .motor[data-estado='falla'] .rpm { color: var(--peligro); }
+.motor[data-estado='falla'] .barra-rpm i { background: var(--peligro); }
+
+.alerta-falla {
+  position: absolute; left: 50%; top: 46px; transform: translateX(-50%);
+  background: var(--peligro); color: #fff;
+  font-weight: 800; letter-spacing: .1em; font-size: 18px;
+  padding: 8px 18px; border-radius: 10px;
+  box-shadow: 0 0 24px rgba(255,77,94,.6);
+  animation: parpadeo 0.8s steps(2) infinite;
+}
+.alerta-falla[hidden] { display: none; }
+@keyframes parpadeo { 50% { filter: brightness(1.35); } }
+
 /* ── Tiras inferiores ── */
 .tiras {
   display: grid;
@@ -167,5 +214,5 @@ body.desconectado .sin-enlace { display: flex; }
   body { overflow: auto; }
   .cabina { height: auto; min-height: 100vh; }
   .paneles { grid-template-columns: 1fr; grid-auto-rows: 340px; }
-  .tiras { grid-template-columns: repeat(4, 1fr); }
+  .tiras, .motores { grid-template-columns: repeat(4, 1fr); }
 }
