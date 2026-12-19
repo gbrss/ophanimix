@@ -1,0 +1,169 @@
+<div align="center">
+
+<img src="docs/assets/ophanimix-render.webp" alt="Render conceptual de Ophanimix" width="100%" />
+
+<br/>
+<br/>
+
+# ◎ O P H A N I M I X
+
+### eVTOL personal eléctrico · monoplaza · open source de punta a punta
+
+*Ruedas dentro de ruedas.* Ocho rotores coaxiales, un piloto y un sistema completo —firmware, cabina y telemetría— construido a la vista de todos.
+
+<br/>
+
+[![Licencia GPLv3](https://img.shields.io/badge/licencia-GPLv3-7cc4ff?style=for-the-badge)](LICENSE)
+[![ArduPilot](https://img.shields.io/badge/ArduPilot-Copter%204.7-0b5394?style=for-the-badge)](https://ardupilot.org)
+[![MAVLink](https://img.shields.io/badge/MAVLink-v2-3ddc84?style=for-the-badge)](https://mavlink.io)
+[![TypeScript](https://img.shields.io/badge/TypeScript-cabina-3178c6?style=for-the-badge&logo=typescript&logoColor=white)](cockpit)
+[![Fase](https://img.shields.io/badge/fase-0%20·%20simulación-ffc542?style=for-the-badge)](docs/hoja-de-ruta.md)
+
+[**Arquitectura**](docs/arquitectura.md) · [**Hoja de ruta**](docs/hoja-de-ruta.md) · [**Componentes**](docs/componentes.md) · [**Seguridad**](docs/seguridad.md)
+
+</div>
+
+<br/>
+
+> [!CAUTION]
+> **Proyecto experimental.** Las aeronaves eléctricas y sus baterías pueden causar lesiones graves, incendios o la muerte. Nada de este repositorio está certificado para vuelo tripulado. Lee [seguridad.md](docs/seguridad.md) antes de tocar hardware.
+
+<br/>
+
+## ✦ La nave
+
+<table>
+<tr>
+<td width="50%"><img src="docs/assets/ophanimix-plano.webp" alt="Plano técnico de Ophanimix" /></td>
+<td width="50%"><img src="docs/assets/ophanimix-cabina.webp" alt="Vista desde la cabina de Ophanimix" /></td>
+</tr>
+<tr>
+<td align="center"><sub>Lámina técnica · vistas ortográficas (concepto)</sub></td>
+<td align="center"><sub>Vista del piloto · pantalla de cabina (concepto)</sub></td>
+</tr>
+</table>
+
+| | Objetivo de diseño |
+|---|---|
+| **Configuración** | Octocóptero coaxial X8 · 4 brazos plegables · 8 motores sin escobillas |
+| **Dimensiones** | 2,6 × 2,6 × 1,1 m |
+| **Ocupantes** | 1 piloto |
+| **Estructura** | Chasis tubular de aluminio 6061-T6 + brazos de fibra de carbono |
+| **Energía** | 100 % eléctrica · baterías Li-ion extraíbles · ~400 V |
+| **Seguridad** | Tolerancia a falla de motor · triple IMU · paracaídas balístico · aterrizaje asistido por lidar |
+| **Control de vuelo** | ArduPilot (GPLv3) |
+
+<br/>
+
+## ✦ Cabina en vivo
+
+La cabina ya funciona contra el simulador oficial de ArduPilot: horizonte artificial, cinta de rumbo, mapa, batería, GPS, lidar, estado de motores y mensajes del autopiloto en tiempo real.
+
+<div align="center">
+<img src="docs/assets/cabina-v0.1-sitl.webp" alt="Cabina v0.1 conectada al SITL" width="100%" />
+<sub>Captura real de la cabina v0.1 conectada al SITL, regresando a casa (RTL) tras activar la geocerca. Las teselas del mapa se cargan desde OpenFreeMap cuando hay internet.</sub>
+</div>
+
+<br/>
+
+## ✦ Arquitectura
+
+```mermaid
+flowchart LR
+  SITL["ArduPilot SITL<br/><i>o controladora real</i>"] -- "MAVLink<br/>tcp:5760 · udp:14550" --> P["Puente MAVLink<br/><code>cockpit/server</code>"]
+  P -- "WebSocket JSON · 10 Hz" --> C["Cabina web<br/><code>cockpit/src</code>"]
+  F["Parámetros + Lua<br/><code>firmware/</code>"] --> SITL
+```
+
+El control de vuelo **no se reescribe**: se configura. Todo lo propio vive en capas que pueden fallar sin tumbar la nave. Más detalles en [arquitectura.md](docs/arquitectura.md).
+
+<br/>
+
+## ✦ Inicio rápido
+
+### Opción A · Docker (un solo comando)
+
+```bash
+git clone https://github.com/gbrss/ophanimix && cd ophanimix
+docker compose up --build
+```
+
+Abre **http://localhost:5173**. La primera compilación de ArduPilot toma entre 10 y 20 minutos; las siguientes son instantáneas.
+
+### Opción B · Local
+
+```bash
+# 1. Compila ArduPilot una vez
+git clone --recurse-submodules https://github.com/ArduPilot/ardupilot ~/ardupilot
+cd ~/ardupilot && Tools/environment_install/install-prereqs-ubuntu.sh -y
+./waf configure --board sitl && ./waf copter
+
+# 2. Levanta el simulador X8 de Ophanimix
+cd ~/ophanimix && ./sim/sitl-local.sh
+
+# 3. En otra terminal, la cabina
+cd cockpit && npm install && npm run dev
+```
+
+### Vuela en el simulador
+
+Con el SITL corriendo, conecta [MAVProxy](https://ardupilot.org/mavproxy/), [QGroundControl](https://qgroundcontrol.com) o Mission Planner a `tcp:127.0.0.1:5762` y prueba:
+
+```
+mode guided
+arm throttle
+takeoff 20
+```
+
+La cabina reacciona en tiempo real. Prueba también salirte de la geocerca (80 m) para ver el failsafe en acción.
+
+<br/>
+
+## ✦ Estructura
+
+```
+ophanimix/
+├── cockpit/                 Cabina de vuelo
+│   ├── server/              Puente MAVLink → WebSocket (Node + node-mavlink)
+│   └── src/                 Interfaz: horizonte, mapa, tiras de estado
+├── firmware/
+│   ├── params/              Parámetros ArduCopter (X8, failsafes, geocerca)
+│   └── scripts/             Scripts Lua a bordo
+├── sim/                     SITL en Docker y en local
+├── cad/                     Modelos FreeCAD
+└── docs/                    Arquitectura, hoja de ruta, componentes y seguridad
+```
+
+<br/>
+
+## ✦ Hoja de ruta
+
+| Fase | | Estado |
+|:-:|---|:-:|
+| **0** | Simulación: SITL X8, puente MAVLink y cabina | 🟡 En curso |
+| **1** | Dron a escala 1:3 · vuelos amarrados · AutoTune | ⚪ |
+| **2** | Escala 1:2 con lastre · BMS · paracaídas a escala | ⚪ |
+| **3** | Tamaño real sin tripulación · cientos de horas | ⚪ |
+| **4** | Vuelo tripulado, con autorización de la DGAC | ⚪ |
+
+Detalle y criterios de salida de cada fase en [hoja-de-ruta.md](docs/hoja-de-ruta.md).
+
+<br/>
+
+## ✦ Hecho con open source
+
+[ArduPilot](https://ardupilot.org) · [MAVLink](https://mavlink.io) · [node-mavlink](https://github.com/padcom/node-mavlink) · [MapLibre](https://maplibre.org) · [OpenFreeMap](https://openfreemap.org) · [AM32](https://am32.ca) · [ExpressLRS](https://www.expresslrs.org) · [FreeCAD](https://www.freecad.org) · [Vite](https://vite.dev)
+
+<br/>
+
+## ✦ Licencia
+
+[GPLv3](LICENSE), en línea con ArduPilot. Todo lo que se derive de este proyecto también queda abierto.
+
+<br/>
+
+<div align="center">
+<img src="cockpit/public/logo.svg" width="48" alt="" />
+<br/>
+<sub><b>OPHANIMIX</b> · hecho en Chile 🇨🇱</sub>
+</div>

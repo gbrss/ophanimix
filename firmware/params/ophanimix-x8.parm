@@ -1,0 +1,50 @@
+# ─────────────────────────────────────────────────────────────────────────────
+#  OPHANIMIX · Parámetros base del prototipo a escala (ArduCopter 4.7)
+#  Configuración: octocóptero coaxial X8 (4 brazos, 8 motores), batería 6S
+#
+#  Cárgalos en Mission Planner / QGroundControl / MAVProxy y REVISA cada valor
+#  contra tu hardware real antes de armar. Estos valores son un punto de partida.
+# ─────────────────────────────────────────────────────────────────────────────
+
+# ── Marco ──
+FRAME_CLASS      4      # OctaQuad (X8 coaxial)
+FRAME_TYPE       1      # X
+
+# ── Batería (2 packs 6S en paralelo, ~20 Ah) ──
+BATT_MONITOR     4      # Voltaje y corriente analógicos (módulo de energía)
+BATT_CAPACITY    20000  # mAh
+BATT_ARM_VOLT    23.0   # No permite armar bajo este voltaje
+BATT_LOW_VOLT    21.6   # 3.6 V/celda → aviso + acción baja
+BATT_CRT_VOLT    21.0   # 3.5 V/celda → acción crítica
+BATT_FS_LOW_ACT  2      # Batería baja → RTL
+BATT_FS_CRT_ACT  1      # Batería crítica → LAND inmediato
+BATT_LOW_TIMER   10     # s bajo el umbral antes de disparar
+
+# ── Pérdida de radio y de estación de tierra ──
+FS_THR_ENABLE    1      # Pérdida de RC → RTL
+FS_GCS_ENABLE    0      # La cabina no es obligatoria en el prototipo a escala
+FS_OPTIONS       0
+
+# ── Geocerca (prototipo a escala: zona de pruebas chica) ──
+FENCE_ENABLE     1
+FENCE_TYPE       3      # Altura máxima + círculo
+FENCE_ALT_MAX    30     # m
+FENCE_RADIUS     80     # m
+FENCE_ACTION     1      # RTL o LAND
+
+# ── Regreso a casa ──
+RTL_ALT_M        15     # m
+RTL_LOIT_TIME    3000   # ms sobre el punto antes de aterrizar
+
+# ── Seguridad de armado ──
+ARMING_CHECK     1      # Todos los chequeos activos (no desactivar)
+DISARM_DELAY     5      # s en tierra antes de desarmar solo
+
+# ── Lidar hacia abajo (Benewake TFmini-S por serial) ──
+# RNGFND1_TYPE   20     # Benewake-Serial (descomentar cuando esté conectado)
+RNGFND1_ORIENT   25     # Mirando hacia abajo
+RNGFND1_MIN      0.3    # m
+RNGFND1_MAX      12     # m
+
+# ── Scripts Lua a bordo ──
+SCR_ENABLE       1

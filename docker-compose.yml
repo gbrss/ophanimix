@@ -1,0 +1,32 @@
+# OPHANIMIX · Simulador + cabina con un solo comando:
+#   docker compose up --build
+# Luego abre http://localhost:5173
+services:
+  sitl:
+    build:
+      context: .
+      dockerfile: sim/Dockerfile
+    environment:
+      HOME_LOC: "-33.0472,-71.6127,10,125"
+      VELOCIDAD: "1"
+    volumes:
+      - ./firmware:/ophanimix/firmware:ro
+    ports:
+      - "5760:5760"
+
+  cabina:
+    image: node:22-slim
+    working_dir: /app
+    command: sh -c "npm install && npm run dev"
+    environment:
+      MAVLINK_URL: "tcp:sitl:5760"
+    volumes:
+      - ./cockpit:/app
+      - cabina_modulos:/app/node_modules
+    ports:
+      - "5173:5173"
+    depends_on:
+      - sitl
+
+volumes:
+  cabina_modulos:

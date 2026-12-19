@@ -1,0 +1,20 @@
+# ─────────────────────────────────────────────────────────────────────────────
+#  OPHANIMIX · Parámetros SOLO para simulación (SITL)
+#  Se cargan después de ophanimix-x8.parm. Nunca cargar en hardware real.
+# ─────────────────────────────────────────────────────────────────────────────
+
+# ── Batería simulada 6S ──
+BATT_MONITOR     4
+SIM_BATT_VOLTAGE 25.2   # 6S cargada
+SIM_BATT_CAP_AH  20     # Descarga realista en lugar de batería infinita
+
+# ── Lidar simulado ──
+RNGFND1_TYPE     100    # SITL
+RNGFND1_MAX      12
+
+# ── Telemetría por el puerto TCP 5760 (SERIAL0) para la cabina ──
+SR0_EXT_STAT     2      # SYS_STATUS, GPS_RAW_INT
+SR0_EXTRA1       10     # ATTITUDE
+SR0_EXTRA2       10     # VFR_HUD
+SR0_EXTRA3       2      # DISTANCE_SENSOR, BATTERY_STATUS
+SR0_POSITION     5      # GLOBAL_POSITION_INT

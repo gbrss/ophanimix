@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.vite/
+*.log
+.DS_Store
+.env
+.env.*
+
+# Archivos generados por el SITL
+sim/.sitl/
+eeprom.bin
+mav.parm
+mav.tlog*
+logs/
+terrain/

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#05070d" />
+    <title>Ophanimix · Cabina</title>
+    <link rel="icon" href="/logo.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <div class="cabina" id="cabina">
+      <header class="barra">
+        <div class="marca">
+          <img src="/logo.svg" alt="" width="28" height="28" />
+          <span>OPHANIMIX</span>
+        </div>
+        <div class="chip" id="modo">—</div>
+        <div class="barra-der">
+          <div class="enlace" id="enlace"><i></i><span>Sin enlace</span></div>
+          <div class="bateria-mini" id="bateria-mini"><b></b><span>—%</span></div>
+          <div class="reloj" id="reloj">--:--</div>
+        </div>
+      </header>
+
+      <main class="paneles">
+        <section class="panel pfd">
+          <canvas id="horizonte"></canvas>
+          <div class="pfd-dato pfd-alt">
+            <small>ALTITUD</small>
+            <strong id="altitud">0</strong>
+            <small>m</small>
+          </div>
+          <div class="pfd-dato pfd-vel">
+            <small>VELOCIDAD</small>
+            <strong id="velocidad">0</strong>
+            <small>km/h</small>
+          </div>
+          <div class="pfd-dato pfd-vs">
+            <small>V/S</small>
+            <strong id="ascenso">0.0</strong>
+            <small>m/s</small>
+          </div>
+        </section>
+
+        <section class="panel mapa">
+          <div id="mapa"></div>
+          <div class="mapa-etiqueta">MAPA</div>
+          <div class="rumbo">
+            <strong id="rumbo">000°</strong>
+            <small>RUMBO</small>
+          </div>
+        </section>
+      </main>
+
+      <section class="tiras">
+        <div class="tira" id="t-bateria"><strong>—</strong><small>BATERÍA</small></div>
+        <div class="tira" id="t-voltaje"><strong>—</strong><small>VOLTAJE</small></div>
+        <div class="tira" id="t-corriente"><strong>—</strong><small>CORRIENTE</small></div>
+        <div class="tira" id="t-gps"><strong>—</strong><small>GPS</small></div>
+        <div class="tira" id="t-lidar"><strong>—</strong><small>LIDAR</small></div>
+        <div class="tira" id="t-tierra"><strong>—</strong><small>ESTADO</small></div>
+        <div class="tira" id="t-armado"><strong>—</strong><small>MOTORES</small></div>
+        <div class="tira" id="t-acel"><strong>—</strong><small>ACELERADOR</small></div>
+      </section>
+
+      <footer class="mensajes" id="mensajes">
+        <span class="sin-mensajes">Esperando mensajes del autopiloto…</span>
+      </footer>
+
+      <div class="sin-enlace" id="sin-enlace">
+        <img src="/logo.svg" alt="" width="72" height="72" />
+        <h2>Esperando autopiloto</h2>
+        <p id="sin-enlace-detalle">Inicia el SITL o conecta la controladora.</p>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,128 @@
+import './styles.css'
+import type { Telemetria, MensajeSistema } from '../server/estado'
+import { Horizonte } from './ui/horizonte'
+import { Mapa } from './ui/mapa'
+
+const $ = <T extends HTMLElement = HTMLElement>(id: string) =>
+  document.getElementById(id) as T
+
+const horizonte = new Horizonte($<HTMLCanvasElement>('horizonte'))
+const mapa = new Mapa($('mapa'))
+
+// ─────────────────────────────── Utilidades ────────────────────────────────
+
+const fmt = (n: number | null, dec = 0, sufijo = '') =>
+  n === null || Number.isNaN(n) ? '—' : `${n.toFixed(dec)}${sufijo}`
+
+function tira(id: string, valor: string, nivel: 'ok' | 'aviso' | 'peligro' | '' = '') {
+  const el = $(id)
+  el.querySelector('strong')!.textContent = valor
+  el.dataset.nivel = nivel
+}
+
+function nivelBateria(pct: number | null) {
+  if (pct === null) return ''
+  if (pct <= 20) return 'peligro'
+  if (pct <= 35) return 'aviso'
+  return 'ok'
+}
+
+const FIX_GPS = ['SIN GPS', 'SIN FIX', '2D', '3D', 'DGPS', 'RTK FLOT', 'RTK FIJO', 'ESTÁTICO', 'PPP']
+
+// ─────────────────────────────── Render ────────────────────────────────────
+
+let ultimaFirmaMensajes = ''
+
+function render(t: Telemetria) {
+  document.body.classList.toggle('desconectado', !t.conectado)
+  $('sin-enlace-detalle').textContent = `Enlace: ${t.enlace}`
+
+  // Barra superior
+  const enlace = $('enlace')
+  enlace.dataset.nivel = t.conectado ? 'ok' : 'peligro'
+  enlace.querySelector('span')!.textContent = t.conectado ? 'Enlace OK' : 'Sin enlace'
+  $('modo').textContent = t.modo
+
+  const pct = t.bateria.restante
+  const mini = $('bateria-mini')
+  mini.dataset.nivel = nivelBateria(pct)
+  mini.querySelector('span')!.textContent = fmt(pct, 0, '%')
+  ;(mini.querySelector('b') as HTMLElement).style.setProperty('--pct', `${pct ?? 0}%`)
+
+  // PFD
+  horizonte.actualizar({
+    alabeo: t.actitud.alabeo,
+    cabeceo: t.actitud.cabeceo,
+    rumbo: t.vuelo.rumbo,
+  })
+  $('altitud').textContent = Math.max(0, t.vuelo.altitud).toFixed(t.vuelo.altitud < 10 ? 1 : 0)
+  $('velocidad').textContent = (t.vuelo.velocidadSuelo * 3.6).toFixed(0)
+  $('ascenso').textContent = `${t.vuelo.ascenso >= 0 ? '+' : ''}${t.vuelo.ascenso.toFixed(1)}`
+
+  // Mapa
+  mapa.actualizar(t.posicion.lat, t.posicion.lon, t.vuelo.rumbo)
+  $('rumbo').textContent = `${Math.round(t.vuelo.rumbo).toString().padStart(3, '0')}°`
+
+  // Tiras inferiores
+  tira('t-bateria', fmt(pct, 0, '%'), nivelBateria(pct))
+  tira('t-voltaje', fmt(t.bateria.voltaje, 1, ' V'))
+  tira('t-corriente', fmt(t.bateria.corriente, 1, ' A'))
+  tira(
+    't-gps',
+    `${FIX_GPS[t.gps.fix] ?? t.gps.fix} · ${t.gps.satelites}`,
+    t.gps.fix >= 3 ? 'ok' : t.gps.fix === 2 ? 'aviso' : 'peligro',
+  )
+  const { distancia, max } = t.lidar
+  const fueraDeRango = distancia !== null && max !== null && distancia >= max
+  tira(
+    't-lidar',
+    distancia === null ? 'N/D' : fueraDeRango ? `> ${max} m` : fmt(distancia, 2, ' m'),
+    distancia === null ? 'aviso' : fueraDeRango ? '' : 'ok',
+  )
+  tira('t-tierra', t.enTierra ? 'EN TIERRA' : 'EN VUELO', t.enTierra ? '' : 'ok')
+  tira('t-armado', t.armado ? 'ARMADO' : 'DESARMADO', t.armado ? 'peligro' : 'ok')
+  tira('t-acel', `${t.vuelo.acelerador}%`)
+
+  renderMensajes(t.mensajes)
+}
+
+function renderMensajes(mensajes: MensajeSistema[]) {
+  const firma = mensajes.slice(0, 6).map((m) => m.t + m.texto).join('|')
+  if (firma === ultimaFirmaMensajes) return
+  ultimaFirmaMensajes = firma
+  const cont = $('mensajes')
+  cont.replaceChildren(
+    ...mensajes.slice(0, 6).map((m) => {
+      const el = document.createElement('span')
+      el.className = `msg msg-${m.severidad}`
+      const hora = new Date(m.t).toLocaleTimeString('es-CL', { hour12: false })
+      el.textContent = `${hora}  ${m.texto}`
+      return el
+    }),
+  )
+}
+
+// ─────────────────────────────── Conexión ──────────────────────────────────
+
+function conectar() {
+  const proto = location.protocol === 'https:' ? 'wss' : 'ws'
+  const ws = new WebSocket(`${proto}://${location.host}/telemetria`)
+  ws.onmessage = (e) => render(JSON.parse(e.data) as Telemetria)
+  ws.onclose = () => {
+    document.body.classList.add('desconectado')
+    $('sin-enlace-detalle').textContent = 'Sin conexión con el puente MAVLink. Reintentando…'
+    setTimeout(conectar, 1500)
+  }
+}
+
+// Reloj
+setInterval(() => {
+  $('reloj').textContent = new Date().toLocaleTimeString('es-CL', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  })
+}, 1000)
+
+document.body.classList.add('desconectado')
+conectar()
