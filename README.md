@@ -87,6 +87,8 @@ Cada motor se evalúa por su **eficiencia**: RPM medidas (telemetría del ESC) d
 
 ## ✦ Demo en el navegador
 
+**▶ Pruébala ahora: https://ophanimix.pages.dev**
+
 La cabina incluye un **modo demo** que reproduce un vuelo real del simulador, sin ArduPilot ni Docker: despegue, cuadrado de 40 m, falla total del motor 3 en pleno desplazamiento, y aterrizaje. Puedes pausar, avanzar y cambiar la velocidad.
 
 ```bash
