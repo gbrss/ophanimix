@@ -2,6 +2,9 @@ import './styles.css'
 import type { Telemetria, MensajeSistema, Motor } from '../server/estado'
 import { Horizonte } from './ui/horizonte'
 import { Mapa } from './ui/mapa'
+import { iniciarDemo, mmss } from './demo'
+
+const DEMO = import.meta.env.VITE_DEMO === '1' || new URLSearchParams(location.search).has('demo')
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) =>
   document.getElementById(id) as T
@@ -76,12 +79,12 @@ let ultimaFirmaMensajes = ''
 
 function render(t: Telemetria) {
   document.body.classList.toggle('desconectado', !t.conectado)
-  $('sin-enlace-detalle').textContent = `Enlace: ${t.enlace}`
+  if (!DEMO) $('sin-enlace-detalle').textContent = `Enlace: ${t.enlace}`
 
   // Barra superior
   const enlace = $('enlace')
   enlace.dataset.nivel = t.conectado ? 'ok' : 'peligro'
-  enlace.querySelector('span')!.textContent = t.conectado ? 'Enlace OK' : 'Sin enlace'
+  enlace.querySelector('span')!.textContent = t.conectado ? (DEMO ? 'Replay SITL' : 'Enlace OK') : 'Sin enlace'
   $('modo').textContent = t.modo
 
   const pct = t.bateria.restante
@@ -142,7 +145,7 @@ function renderMensajes(mensajes: MensajeSistema[]) {
     ...mensajes.slice(0, 6).map((m) => {
       const el = document.createElement('span')
       el.className = `msg msg-${m.severidad}`
-      const hora = new Date(m.t).toLocaleTimeString('es-CL', { hour12: false })
+      const hora = DEMO ? mmss(m.t) : new Date(m.t).toLocaleTimeString('es-CL', { hour12: false })
       el.textContent = `${hora}  ${m.texto}`
       return el
     }),
@@ -171,5 +174,19 @@ setInterval(() => {
   })
 }, 1000)
 
-document.body.classList.add('desconectado')
-conectar()
+if (DEMO) {
+  document.body.classList.add('demo')
+  document.title = 'Ophanimix · Demo de la cabina'
+  void iniciarDemo({
+    alCuadro: (t, salto) => {
+      if (salto) {
+        mapa.limpiarEstela()
+        ultimaFirmaMensajes = ''
+      }
+      render(t)
+    },
+  })
+} else {
+  document.body.classList.add('desconectado')
+  conectar()
+}

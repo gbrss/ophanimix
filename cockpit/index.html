@@ -4,8 +4,27 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#05070d" />
-    <title>Ophanimix · Cabina</title>
+    <title>Ophanimix · Cabina de vuelo</title>
+    <meta name="description" content="Cabina de vuelo de Ophanimix, aeronave eVTOL monoplaza de código abierto. Mira un vuelo real del simulador ArduPilot con falla de motor y recuperación." />
     <link rel="icon" href="/logo.svg" type="image/svg+xml" />
+    <link rel="canonical" href="%VITE_SITE_URL%/" />
+
+    <!-- Vista previa al compartir (WhatsApp, Telegram, X, LinkedIn…) -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Ophanimix" />
+    <meta property="og:locale" content="es_CL" />
+    <meta property="og:title" content="Ophanimix · Cabina de vuelo (demo)" />
+    <meta property="og:description" content="Aeronave eVTOL monoplaza de código abierto. Mira el vuelo del simulador: despegue, falla de un motor y aterrizaje." />
+    <meta property="og:url" content="%VITE_SITE_URL%/" />
+    <meta property="og:image" content="%VITE_SITE_URL%/og.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1280" />
+    <meta property="og:image:height" content="640" />
+    <meta property="og:image:alt" content="Ophanimix, aeronave eléctrica monoplaza de ocho motores" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Ophanimix · Cabina de vuelo (demo)" />
+    <meta name="twitter:description" content="Aeronave eVTOL monoplaza de código abierto. Mira el vuelo del simulador." />
+    <meta name="twitter:image" content="%VITE_SITE_URL%/og.jpg" />
   </head>
   <body>
     <div class="cabina" id="cabina">
@@ -69,6 +88,18 @@
       <footer class="mensajes" id="mensajes">
         <span class="sin-mensajes">Esperando mensajes del autopiloto…</span>
       </footer>
+
+      <div class="demo" id="demo" hidden>
+        <button id="demo-play" type="button" aria-label="Pausar">❚❚</button>
+        <div class="demo-linea">
+          <input id="demo-tiempo" type="range" min="0" max="1000" step="10" value="0" aria-label="Posición del vuelo" />
+          <span class="demo-falla" id="demo-falla" hidden title="Falla del motor 3">⚠</span>
+        </div>
+        <span class="demo-reloj" id="demo-reloj">00:00 / 00:00</span>
+        <button id="demo-vel" type="button" aria-label="Velocidad">1×</button>
+        <span class="demo-nota">DEMO · vuelo grabado del simulador ArduPilot (X8 con falla del motor 3)</span>
+        <a class="demo-repo" href="https://github.com/gbrss/ophanimix" target="_blank" rel="noopener">GitHub ↗</a>
+      </div>
 
       <div class="sin-enlace" id="sin-enlace">
         <img src="/logo.svg" alt="" width="72" height="72" />

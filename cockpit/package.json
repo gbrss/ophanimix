@@ -10,7 +10,9 @@
     "puente": "tsx watch server/puente.ts",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "build:demo": "tsc --noEmit && VITE_DEMO=1 vite build",
+    "grabar": "tsx server/grabar.ts public/demo/vuelo.json"
   },
   "dependencies": {
     "maplibre-gl": "^5.6.0",

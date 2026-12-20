@@ -52,6 +52,18 @@ export class Mapa {
     })
   }
 
+  /** Borra la estela (p. ej. al saltar en el replay de la demo) */
+  limpiarEstela() {
+    this.estela = []
+    if (this.listo) {
+      ;(this.mapa.getSource('estela') as GeoJSONSource).setData({
+        type: 'Feature',
+        properties: {},
+        geometry: { type: 'LineString', coordinates: [] },
+      })
+    }
+  }
+
   actualizar(lat: number | null, lon: number | null, rumbo: number) {
     if (lat === null || lon === null || (lat === 0 && lon === 0)) return
     const pos: [number, number] = [lon, lat]

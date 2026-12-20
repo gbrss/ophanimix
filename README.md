@@ -85,6 +85,18 @@ Cada motor se evalúa por su **eficiencia**: RPM medidas (telemetría del ESC) d
 
 <br/>
 
+## ✦ Demo en el navegador
+
+La cabina incluye un **modo demo** que reproduce un vuelo real del simulador, sin ArduPilot ni Docker: despegue, cuadrado de 40 m, falla total del motor 3 en pleno desplazamiento, y aterrizaje. Puedes pausar, avanzar y cambiar la velocidad.
+
+```bash
+cd cockpit && npm install
+npm run dev -- --open "/?demo"     # demo en modo desarrollo
+npm run build:demo                 # sitio estático en cockpit/dist
+```
+
+El vuelo (`cockpit/public/demo/vuelo.json`) se grabó con `sim/vuelo-grabacion.py` y `cockpit/server/grabar.ts`. Para regrabarlo: levanta el SITL y el puente, corre `npm run grabar` y luego el script de vuelo. La telemetría de ESC del simulador es ruidosa, por eso las RPM se graban con promedio móvil.
+
 ## ✦ Arquitectura
 
 ```mermaid
