@@ -19,7 +19,7 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-cabina-3178c6?style=for-the-badge&logo=typescript&logoColor=white)](cockpit)
 [![Fase](https://img.shields.io/badge/fase-0%20·%20simulación-ffc542?style=for-the-badge)](docs/hoja-de-ruta.md)
 
-[**Arquitectura**](docs/arquitectura.md) · [**Hoja de ruta**](docs/hoja-de-ruta.md) · [**Componentes**](docs/componentes.md) · [**Seguridad**](docs/seguridad.md)
+[**Arquitectura**](docs/arquitectura.md) · [**Hoja de ruta**](docs/hoja-de-ruta.md) · [**Componentes**](docs/componentes.md) · [**Hardware DIY**](docs/hardware-diy.md) · [**Seguridad**](docs/seguridad.md)
 
 </div>
 
